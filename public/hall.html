@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="description" content="View community hall details, facilities and availability on Shagun.">
+  <meta property="og:title" content="Hall Details — Shagun">
+  <meta property="og:description" content="Explore a community hall in Karnataka with Shagun.">
+  <meta property="og:type" content="website">
+  <title>Hall Details — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/site.js"></script>
+</head>
+<body data-page="hall">
+  <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Opening hall details…</span></div>
+  <header class="site-header" data-site-header></header>
+  <main id="main">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/halls.html">Explore halls</a><span aria-hidden="true">/</span><span id="hall-breadcrumb">Hall details</span></nav>
+    <div class="hall-detail-content" id="hall-detail-content" aria-live="polite"><p class="loading-message"><span class="inline-spinner" aria-hidden="true"></span> Loading hall details…</p></div>
+    <div class="error-state" id="hall-not-found" hidden role="alert"><h1>Hall details unavailable</h1><p>This hall could not be found. Browse the list of halls to find another space.</p><a class="button button-primary" href="/halls.html">Explore halls</a></div>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <div class="cookie-banner" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong data-i18n="cookieTitle">A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference. We do not use advertising cookies.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined" data-i18n="cookieDecline">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted" data-i18n="cookieAccept">Accept</button></div></div>
+  <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+  <a class="floating-contact" href="/contact.html"><span aria-hidden="true">✉</span><span>Contact</span></a>
+</body>
+</html>

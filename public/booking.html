@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="description" content="Request a community hall booking in four clear steps. Check dates, choose a time and send a request without creating an account.">
+  <meta property="og:title" content="Request a Hall Booking — Shagun">
+  <meta property="og:description" content="Choose a hall and date for your celebration. No account or online payment needed.">
+  <meta property="og:type" content="website">
+  <title>Request a Hall Booking — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/booking.css">
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/booking.js"></script>
+</head>
+<body data-page="booking">
+  <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Getting the booking form ready…</span></div>
+  <header class="site-header" data-site-header></header>
+  <main id="main" tabindex="-1">
+    <section class="page-heading booking-page-heading">
+      <p class="eyebrow">A few simple steps</p>
+      <h1 data-i18n="bookingTitle">Request a hall booking</h1>
+      <p class="section-intro" data-i18n="bookingIntro">Choose a hall, date and time, tell us about your event, then review everything before sending your request. There’s no account and no online payment.</p>
+    </section>
+
+    <section class="booking-shell panel" aria-label="Hall booking request">
+      <ol class="booking-progress" aria-label="Booking steps">
+        <li class="is-current" data-progress-step="1" aria-current="step"><span>1</span><span data-i18n="bookingStepHallDate">Hall &amp; date</span></li>
+        <li data-progress-step="2"><span>2</span><span data-i18n="bookingStepEvent">Event</span></li>
+        <li data-progress-step="3"><span>3</span><span data-i18n="bookingStepDetails">Your details</span></li>
+        <li data-progress-step="4"><span>4</span><span data-i18n="bookingStepReview">Review</span></li>
+      </ol>
+
+      <div class="booking-global-error" id="booking-global-error" role="alert" tabindex="-1" hidden></div>
+      <form id="booking-form" novalidate>
+        <section class="booking-step" data-booking-step="1" aria-labelledby="step-one-title">
+          <div class="step-heading"><p class="eyebrow">Step 1 of 4</p><h2 id="step-one-title" data-i18n="bookingStepOneTitle">Choose your hall and date</h2><p>Select a hall to see its date availability. Dates show written labels as well as colours.</p></div>
+          <div class="field booking-hall-field">
+            <label for="booking-hall"><span data-i18n="bookingHallLabel">Community hall</span></label>
+            <select id="booking-hall" name="hallId" required aria-describedby="booking-hall-hint error-hall">
+              <option value="" data-i18n="loading">Loading halls…</option>
+            </select>
+            <span class="field-hint" id="booking-hall-hint">Confirm hall details, availability and any extra charges directly with the venue before booking.</span>
+            <span class="field-error" id="error-hall"></span>
+          </div>
+          <div class="date-picker-panel" id="date-picker-panel" hidden tabindex="-1" aria-describedby="error-date">
+            <div class="calendar-heading booking-calendar-heading">
+              <button class="calendar-month-button" type="button" data-calendar-shift="-1" aria-label="Previous month">‹</button>
+              <h3 id="booking-calendar-title" aria-live="polite"></h3>
+              <button class="calendar-month-button" type="button" data-calendar-shift="1" aria-label="Next month">›</button>
+            </div>
+            <div class="booking-calendar-weekdays" aria-hidden="true">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="booking-calendar-grid" id="booking-calendar" role="group" aria-label="Choose an available event date"></div>
+            <ul class="availability-legend" aria-label="Availability calendar legend">
+              <li><span class="legend-swatch status-available"></span><span>Available</span></li>
+              <li><span class="legend-swatch status-partial"></span><span>Some slots booked</span></li>
+              <li><span class="legend-swatch status-booked"></span><span>Booked</span></li>
+              <li><span class="legend-swatch status-maintenance"></span><span>Maintenance</span></li>
+              <li><span class="legend-swatch status-past"></span><span>Past date</span></li>
+            </ul>
+            <p class="field-hint">Red and yellow dates are illustrative samples, not confirmed bookings or maintenance. Actual requests are checked against live records.</p>
+            <p class="selected-date-note" id="selected-date-note" aria-live="polite">Choose a date labelled Available or Some slots booked.</p>
+            <p class="field-error" id="error-date"></p>
+          </div>
+          <div class="step-actions step-actions-end">
+            <button class="button button-primary" type="button" data-next-step="2"><span data-i18n="bookingContinueEvent">Continue to event details</span> <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="booking-step" data-booking-step="2" aria-labelledby="step-two-title" hidden>
+          <div class="step-heading"><p class="eyebrow">Step 2 of 4</p><h2 id="step-two-title">Tell us about your event</h2><p>Choose an available time and share a few details so the hall can review your request.</p></div>
+          <fieldset class="slot-fieldset">
+            <legend><span data-i18n="bookingSlot">Choose a time</span> <span aria-hidden="true">*</span></legend>
+            <div class="slot-choice-grid">
+              <label class="slot-choice" data-slot-choice="Morning"><input type="radio" name="slot" value="Morning"><span class="slot-choice-title">Morning</span><span class="slot-choice-time">Ask the hall to confirm timings</span><span class="slot-choice-status" data-slot-status="Morning">Choose a date first</span></label>
+              <label class="slot-choice" data-slot-choice="Evening"><input type="radio" name="slot" value="Evening"><span class="slot-choice-title">Evening</span><span class="slot-choice-time">Ask the hall to confirm timings</span><span class="slot-choice-status" data-slot-status="Evening">Choose a date first</span></label>
+              <label class="slot-choice" data-slot-choice="Full day"><input type="radio" name="slot" value="Full day"><span class="slot-choice-title">Full day</span><span class="slot-choice-time">Includes both time slots</span><span class="slot-choice-status" data-slot-status="Full day">Choose a date first</span></label>
+            </div>
+            <span class="field-error" id="error-slot" role="alert"></span>
+          </fieldset>
+          <div class="field">
+            <label for="event-type"><span data-i18n="bookingEventType">Type of event</span> <span aria-hidden="true">*</span></label>
+            <select id="event-type" name="eventType" required aria-describedby="error-event-type">
+              <option value="">Choose an event type</option>
+              <option>Wedding</option><option>Birthday</option><option>Meeting</option><option>Cultural event</option><option>Other</option>
+            </select>
+            <span class="field-error" id="error-event-type"></span>
+          </div>
+          <div class="field">
+            <label for="guest-count"><span data-i18n="bookingGuests">Expected guests</span> <span aria-hidden="true">*</span></label>
+            <input id="guest-count" name="expectedGuests" type="number" min="1" step="1" inputmode="numeric" required aria-describedby="guest-capacity-hint error-guests">
+            <span class="field-hint" id="guest-capacity-hint">Choose a hall to view its listed capacity, if available.</span>
+            <span class="field-error" id="error-guests"></span>
+          </div>
+          <div class="step-actions">
+            <button class="button button-outline" type="button" data-back-step="1">← <span data-i18n="bookingBack">Back</span></button>
+            <button class="button button-primary" type="button" data-next-step="3"><span data-i18n="bookingContinueDetails">Continue to your details</span> <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="booking-step" data-booking-step="3" aria-labelledby="step-three-title" hidden>
+          <div class="step-heading"><p class="eyebrow">Step 3 of 4</p><h2 id="step-three-title" data-i18n="bookingStepThreeTitle">How can the hall reach you?</h2><p>Your mobile number helps the hall manager identify and review your request.</p></div>
+          <div class="field">
+            <label for="customer-name"><span data-i18n="bookingName">Your name</span> <span aria-hidden="true">*</span></label>
+            <input id="customer-name" name="customerName" autocomplete="name" minlength="2" maxlength="100" required aria-describedby="error-name">
+            <span class="field-error" id="error-name"></span>
+          </div>
+          <div class="field">
+            <label for="customer-phone"><span data-i18n="bookingMobile">Indian mobile number</span> <span aria-hidden="true">*</span></label>
+            <input id="customer-phone" name="customerPhone" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="[6-9][0-9]{9}" minlength="10" maxlength="10" placeholder="10-digit number" required aria-describedby="error-phone">
+            <span class="field-hint">Enter 10 digits starting with 6, 7, 8 or 9.</span>
+            <span class="field-error" id="error-phone"></span>
+          </div>
+          <div class="field">
+            <label for="customer-email"><span data-i18n="bookingEmail">Email address</span> <span class="optional">(optional)</span></label>
+            <input id="customer-email" name="customerEmail" type="email" autocomplete="email" maxlength="254" aria-describedby="error-email">
+            <span class="field-error" id="error-email"></span>
+          </div>
+          <div class="field">
+            <label for="special-requests"><span data-i18n="bookingRequests">Special requests</span> <span class="optional">(optional)</span></label>
+            <textarea id="special-requests" name="specialRequests" rows="4" maxlength="1500" aria-describedby="special-requests-hint error-special-requests"></textarea>
+            <span class="field-hint" id="special-requests-hint">Don’t include payment details or other sensitive information.</span>
+            <span class="field-error" id="error-special-requests"></span>
+          </div>
+          <div class="step-actions">
+            <button class="button button-outline" type="button" data-back-step="2">← <span data-i18n="bookingBack">Back</span></button>
+            <button class="button button-primary" type="button" data-next-step="4"><span data-i18n="bookingReviewButton">Review your request</span> <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="booking-step" data-booking-step="4" aria-labelledby="step-four-title" hidden>
+          <div class="step-heading"><p class="eyebrow">Step 4 of 4</p><h2 id="step-four-title" data-i18n="bookingStepFourTitle">Review before sending</h2><p>Please check these details. Your request is not a confirmed booking until the hall manager reviews it.</p></div>
+          <dl class="booking-summary" id="booking-summary"></dl>
+          <div class="payment-note-panel"><strong>Payment information</strong><p id="review-payment-note">There is no online payment. Confirm any advance directly with the hall office.</p><p id="review-notification-note">Email and SMS notifications are not configured. We’ll show your booking ID on screen after you submit.</p></div>
+          <div class="field-error booking-review-error" id="error-review" role="alert" tabindex="-1" hidden></div>
+          <div class="step-actions">
+            <button class="button button-outline" type="button" data-back-step="3">← <span data-i18n="bookingBack">Back</span></button>
+            <button class="button button-primary" type="button" id="open-booking-confirmation" data-i18n="bookingSubmit">Send booking request</button>
+          </div>
+        </section>
+      </form>
+
+      <section class="booking-success" id="booking-success" aria-labelledby="booking-success-title" hidden>
+        <div class="success-banner"><span class="success-mark" aria-hidden="true">✓</span><div><p class="eyebrow">Request sent</p><h2 id="booking-success-title">Your request is pending review</h2><p id="booking-success-message"></p></div></div>
+        <article class="receipt-sheet printable-receipt" id="booking-receipt" aria-label="Booking request receipt"></article>
+        <div class="success-next-step"><strong>What happens next?</strong><p>The hall manager must review your request before it is confirmed. No email or SMS was sent, so keep this booking ID. Confirm payment instructions directly with the hall; Shagun does not take online payments.</p></div>
+        <div class="success-actions print-hide"><button class="button button-outline" type="button" data-print-receipt>Print receipt</button><a class="button button-outline" href="/booking-lookup.html">Look up this booking</a><a class="button button-primary" href="/halls.html">Explore more halls</a></div>
+      </section>
+    </section>
+    <p class="booking-footnote">Submitting a request does not reserve a date. The hall must review it. If a date or time changes before submission, we’ll explain and ask you to choose another.</p>
+  </main>
+  <footer class="site-footer print-hide" data-site-footer></footer>
+  <div class="cookie-banner print-hide" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong data-i18n="cookieTitle">A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference. We do not use advertising cookies.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined" data-i18n="cookieDecline">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted" data-i18n="cookieAccept">Accept</button></div></div>
+  <button class="back-to-top print-hide" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+  <a class="floating-contact print-hide" href="/contact.html"><span aria-hidden="true">✉</span><span>Contact</span></a>
+
+  <dialog class="confirmation-dialog" id="booking-confirm-dialog" aria-labelledby="booking-confirm-title">
+    <form method="dialog" class="dialog-close-row"><button class="dialog-close" aria-label="Close confirmation" value="cancel">×</button></form>
+    <div class="dialog-mark" aria-hidden="true">✿</div>
+    <h2 id="booking-confirm-title">Send this booking request?</h2>
+    <p>Your request will be sent to the hall manager for review. It is not confirmed until the hall approves it. No payment is collected online.</p>
+    <div class="dialog-error" id="booking-confirm-error" role="alert" tabindex="-1" hidden></div>
+    <div class="dialog-actions"><button class="button button-outline" type="button" id="cancel-booking-confirm">Go back</button><button class="button button-primary" type="button" id="confirm-booking">Yes, send request <span class="button-spinner" aria-hidden="true"></span></button></div>
+  </dialog>
+</body>
+</html>

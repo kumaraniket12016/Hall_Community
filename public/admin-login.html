@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="description" content="Secure administrator sign-in for Shagun community hall managers.">
+  <meta property="og:title" content="Admin sign in — Shagun">
+  <meta property="og:description" content="Manage Shagun hall bookings and availability.">
+  <meta property="og:type" content="website">
+  <title>Admin sign in — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/admin-login.js"></script>
+</head>
+<body data-page="admin-login">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Opening secure sign in…</span></div>
+  <header class="site-header" data-site-header></header>
+  <main id="main" tabindex="-1">
+    <section class="page-heading">
+      <p class="eyebrow">Shagun · Hall management</p>
+      <h1>Administrator sign in</h1>
+      <p class="section-intro">Sign in to review booking requests and manage hall availability.</p>
+    </section>
+    <form class="card admin-login-card" id="admin-login-form" novalidate>
+      <div class="admin-panel-heading"><span class="dialog-mark" aria-hidden="true">✿</span><div><h2>Welcome back</h2><p>Your account is for authorised hall managers only.</p></div></div>
+      <div class="form-status" id="admin-login-status" role="status" aria-live="polite" hidden></div>
+      <div class="field">
+        <label for="admin-username">Username</label>
+        <input id="admin-username" name="username" autocomplete="username" required minlength="3" maxlength="50" aria-describedby="error-admin-username">
+        <span class="field-error" id="error-admin-username"></span>
+      </div>
+      <div class="field">
+        <label for="admin-password">Password</label>
+        <div class="admin-password-field">        <input id="admin-password" name="password" type="password" autocomplete="current-password" required maxlength="72" aria-describedby="error-admin-password"><button class="button button-outline" id="toggle-admin-password" type="button" aria-pressed="false">Show</button></div>
+        <span class="field-error" id="error-admin-password"></span>
+      </div>
+      <div class="form-error-summary" id="admin-login-error" role="alert" tabindex="-1" hidden></div>
+      <button class="button button-primary button-full submit-button" type="submit"><span class="button-label">Sign in securely</span><span class="button-spinner" aria-hidden="true"></span></button>
+      <p class="form-footnote">The admin session is private, expires automatically and is protected with a secure cookie.</p>
+    </form>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <div class="cookie-banner" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong>A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference. We do not use advertising cookies.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted">Accept</button></div></div>
+  <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+</body>
+</html>

@@ -1,0 +1,62 @@
+[
+  {
+    "question": "How do I find a hall for my event?",
+    "answer": "Open Explore halls and filter by city, guest capacity, price or facilities. Select a hall to review its details and availability. Contact the venue to confirm details before booking.",
+    "category": "Finding a hall"
+  },
+  {
+    "question": "Do I need to create an account to browse or ask a question?",
+    "answer": "No account is needed to explore halls, send a contact message, submit a booking request or look up a booking. Keep your booking ID and the phone number you used so you can check your request later.",
+    "category": "Using Shagun"
+  },
+  {
+    "question": "Can I book a hall through Shagun today?",
+    "answer": "Choose a hall and available date, select a time and event details, enter your contact information, then review and confirm the request. New requests are Pending until the hall manager approves them. A request is not a confirmed reservation.",
+    "category": "Booking requests"
+  },
+  {
+    "question": "How can I check whether a date is available?",
+    "answer": "The booking calendar labels dates as available, booked, or unavailable for maintenance. Choose an available date to see open time slots. Availability is checked again when you submit, because another request may be made first. Your date is not reserved until the hall approves your request.",
+    "category": "Dates and timing"
+  },
+  {
+    "question": "How much does it cost to hire a hall?",
+    "answer": "A price is shown in the booking summary only when one has been entered for that hall. Confirm the current total, taxes and any extra charges directly with the hall before making plans.",
+    "category": "Payments"
+  },
+  {
+    "question": "How and when do I pay an advance?",
+    "answer": "Shagun does not take online payments. The hall's payment note appears with the booking confirmation and receipt. Confirm the advance amount and instructions with the hall office using a contact method you trust before sending money.",
+    "category": "Payments"
+  },
+  {
+    "question": "Can I pay a hall through UPI?",
+    "answer": "Shagun does not process UPI payments. A hall may provide its own payment instructions, but verify the recipient and amount directly with the hall office before paying. Do not rely on unverified account details.",
+    "category": "Payments"
+  },
+  {
+    "question": "What are the hall's booking slot timings?",
+    "answer": "The request form offers Morning, Evening and Full day slots. Exact start and end times, setup access and any overtime rules depend on the venue; confirm them with the hall manager before your event.",
+    "category": "Dates and timing"
+  },
+  {
+    "question": "What is the cancellation or refund policy?",
+    "answer": "Use Booking Lookup with your booking ID and the same 10-digit phone number used for the request, then choose Request cancellation. The booking stays in its current status until the hall manager reviews the request. Any refund or fee is governed by the hall's own policy, which you should confirm directly.",
+    "category": "Changes and cancellations"
+  },
+  {
+    "question": "Can I change my event date or guest count after reserving?",
+    "answer": "Shagun does not currently edit a submitted booking request. Contact the hall manager to discuss a change; do not submit a second request for the same event until the hall has advised you. Change rules and any extra costs are set by the venue.",
+    "category": "Changes and cancellations"
+  },
+  {
+    "question": "What facilities are included in each hall?",
+    "answer": "Check the Facilities section on the hall page. Ask the venue about any specific need, such as parking, accessible entry, power or kitchen access.",
+    "category": "Venue details"
+  },
+  {
+    "question": "Are there rules for decorations, catering or music?",
+    "answer": "Rules vary by venue and should be confirmed with the hall manager before you book vendors or make arrangements. Ask about decorations, outside catering, amplified sound, clean-up, fire safety and any required permissions.",
+    "category": "Venue details"
+  }
+]

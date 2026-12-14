@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="description" content="Look up your Shagun community hall booking with its booking ID and the 10-digit mobile number used to request it.">
+  <meta property="og:title" content="Booking Lookup — Shagun">
+  <meta property="og:description" content="Check your booking request, print its receipt or ask the hall to cancel it.">
+  <meta property="og:type" content="website">
+  <title>Booking Lookup — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/booking.css">
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/booking-lookup.js"></script>
+</head>
+<body data-page="booking-lookup">
+  <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Opening booking lookup…</span></div>
+  <header class="site-header print-hide" data-site-header></header>
+  <main id="main" tabindex="-1">
+    <section class="page-heading">
+      <p class="eyebrow">Your booking details</p>
+      <h1 data-i18n="lookupTitle">Look up a booking</h1>
+      <p class="section-intro"><span data-i18n="lookupIntro">Enter your booking ID and the same mobile number used for the request.</span> You can view the latest status, print your receipt or send a cancellation request.</p>
+    </section>
+    <section class="lookup-layout">
+      <form class="lookup-form card print-hide" id="lookup-form" novalidate>
+        <h2>Find your booking</h2>
+        <div class="form-status" id="lookup-status" role="status" aria-live="polite" hidden></div>
+        <div class="field"><label for="lookup-booking-id" data-i18n="lookupBookingId">Booking ID</label><input id="lookup-booking-id" name="bookingId" autocomplete="off" placeholder="e.g. KHB-2026-00042" required aria-describedby="error-lookup-id"><span class="field-error" id="error-lookup-id"></span></div>
+        <div class="field"><label for="lookup-phone" data-i18n="bookingMobile">Indian mobile number</label><input id="lookup-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="[6-9][0-9]{9}" minlength="10" maxlength="10" placeholder="10-digit number" required aria-describedby="error-lookup-phone"><span class="field-error" id="error-lookup-phone"></span></div>
+        <div class="form-error-summary" id="lookup-error" role="alert" tabindex="-1" hidden></div>
+        <button class="button button-primary button-full submit-button" type="submit"><span class="button-label" data-i18n="lookupButton">Look up booking</span><span class="button-spinner" aria-hidden="true"></span></button>
+        <p class="form-footnote">Your booking ID and phone number are checked together. No account is needed.</p>
+      </form>
+      <section class="lookup-result" id="lookup-result" aria-live="polite" hidden></section>
+    </section>
+    <section class="cancellation-request-panel" id="cancellation-panel" hidden>
+      <h2>Request a cancellation</h2>
+      <p>This sends a request to the hall manager. It does not cancel the booking immediately.</p>
+      <label class="field"><span>Optional note for the hall</span><textarea id="cancellation-note" rows="3" maxlength="1000"></textarea></label>
+      <div class="form-error-summary" id="cancellation-error" role="alert" tabindex="-1" hidden></div>
+      <button class="button button-outline" id="open-cancellation-confirmation" type="button">Continue to cancellation request</button>
+    </section>
+  </main>
+  <footer class="site-footer print-hide" data-site-footer></footer>
+  <div class="cookie-banner print-hide" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong data-i18n="cookieTitle">A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference. We do not use advertising cookies.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined" data-i18n="cookieDecline">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted" data-i18n="cookieAccept">Accept</button></div></div>
+  <button class="back-to-top print-hide" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+  <a class="floating-contact print-hide" href="/contact.html"><span aria-hidden="true">✉</span><span>Contact</span></a>
+  <dialog class="confirmation-dialog" id="cancellation-confirm-dialog" aria-labelledby="cancellation-confirm-title">
+    <form method="dialog" class="dialog-close-row"><button class="dialog-close" aria-label="Close cancellation confirmation" value="cancel">×</button></form>
+    <div class="dialog-mark" aria-hidden="true">✿</div>
+    <h2 id="cancellation-confirm-title">Send a cancellation request?</h2>
+    <p>The hall manager must review it. Your booking stays active until the manager changes its status.</p>
+    <div class="dialog-error" id="cancellation-confirm-error" role="alert" tabindex="-1" hidden></div>
+    <div class="dialog-actions"><button class="button button-outline" type="button" id="cancel-cancellation-confirm">Go back</button><button class="button button-primary" type="button" id="confirm-cancellation">Yes, request cancellation <span class="button-spinner" aria-hidden="true"></span></button></div>
+  </dialog>
+</body>
+</html>

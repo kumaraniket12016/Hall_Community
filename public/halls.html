@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="description" content="Explore community and cultural halls around Karnataka. Filter Shagun's hall listings by city, capacity, price and facilities.">
+  <meta property="og:title" content="Explore Halls — Shagun">
+  <meta property="og:description" content="Find a community hall in Karnataka for your next gathering.">
+  <meta property="og:type" content="website">
+  <title>Explore Halls — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/site.js"></script>
+</head>
+<body data-page="halls">
+  <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Finding community spaces…</span></div>
+  <header class="site-header" data-site-header></header>
+  <main id="main">
+    <section class="page-heading">
+      <p class="eyebrow">Find the right setting</p>
+      <h1 data-i18n="halls">Explore halls</h1>
+      <p class="section-intro">Browse community spaces across Karnataka. Filter what matters to you and contact the venue to confirm details before booking.</p>
+    </section>
+    <section class="filter-panel" aria-labelledby="filters-heading">
+      <div class="filter-heading-row"><div><h2 id="filters-heading" data-i18n="narrowSearch">Narrow your search</h2><p>Choose any filters you need. Leave a filter as “Any” to skip it.</p></div><button class="button button-quiet" id="clear-filters" type="button" data-i18n="clearFilters">Clear filters</button></div>
+      <form class="filters-form" id="hall-filters">
+        <div class="field"><label for="filter-city" data-i18n="city">City</label><select id="filter-city" name="city"><option value="" data-i18n="anyCity">Any city</option></select></div>
+        <div class="field"><label for="filter-capacity" data-i18n="minimumCapacity">Minimum capacity</label><select id="filter-capacity" name="capacity"><option value="" data-i18n="anyCapacity">Any capacity</option><option value="50">50 or more</option><option value="100">100 or more</option><option value="250">250 or more</option><option value="500">500 or more</option></select></div>
+        <div class="field"><label for="filter-price" data-i18n="maximumPrice">Maximum price per slot</label><select id="filter-price" name="price"><option value="" data-i18n="anyPrice">Any price</option><option value="1000000">Under ₹10,000</option><option value="2500000">Under ₹25,000</option><option value="5000000">Under ₹50,000</option><option value="10000000">Under ₹1,00,000</option></select></div>
+        <div class="field"><label for="filter-facilities" data-i18n="facility">Facility</label><input id="filter-facilities" name="facility" type="search" placeholder="e.g. Parking"></div>
+      </form>
+      <p class="filters-note">Filters match details currently listed for each venue.</p>
+    </section>
+    <section class="hall-results" aria-labelledby="results-heading">
+      <div class="section-heading-row"><h2 id="results-heading">Community halls</h2><p id="results-count" aria-live="polite"></p></div>
+      <div class="hall-grid" id="halls-list" aria-live="polite"><p class="loading-message"><span class="inline-spinner" aria-hidden="true"></span> Loading halls…</p></div>
+      <p class="empty-state" id="no-halls" hidden>No halls match these filters yet. Try clearing one or more filters.</p>
+      <div class="error-state" id="halls-error" hidden role="alert"><p>We couldn’t load the hall list. Please try again.</p><button class="button button-outline" id="retry-halls" type="button">Try again</button></div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <div class="cookie-banner" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong data-i18n="cookieTitle">A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference. We do not use advertising cookies.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined" data-i18n="cookieDecline">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted" data-i18n="cookieAccept">Accept</button></div></div>
+  <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+  <a class="floating-contact" href="/contact.html"><span aria-hidden="true">✉</span><span>Contact</span></a>
+</body>
+</html>

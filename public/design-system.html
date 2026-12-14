@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="description" content="Shagun's warm pink-and-gold design system for community celebrations across Karnataka.">
+  <meta property="og:title" content="Shagun — Design System">
+  <meta property="og:description" content="A beautiful beginning to your celebration.">
+  <title>Shagun — Design System</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <script src="js/theme.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="design-system.html" aria-label="Shagun home">
+      <img class="brand-logo" src="images/shagun-logo.png" alt="" aria-hidden="true">
+    </a>
+    <nav class="demo-nav" aria-label="Design system sections">
+      <a href="#colours">Colours</a>
+      <a href="#components">Components</a>
+      <a href="#type">Typography</a>
+    </nav>
+    <button class="button button-outline theme-toggle" type="button" aria-pressed="false">
+      <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+      <span class="theme-toggle-label">Use dark theme</span>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="hero panel" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Karnataka celebrations, held close</p>
+        <h1 id="hero-title">Make room for <em>moments that matter.</em></h1>
+        <p class="hero-description">Find a community space for the people, traditions and little details that make your celebration yours.</p>
+        <div class="button-row">
+          <a class="button button-primary" href="#components">Explore the design</a>
+          <a class="button button-outline" href="#colours">See our palette</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="images/halls/hall-placeholder.svg" alt="Shagun's pink and gold illustrated placeholder for a hall photograph">
+      </div>
+    </section>
+
+    <section class="section" id="colours" aria-labelledby="colours-title">
+      <p class="eyebrow">01 · A welcoming palette</p>
+      <h2 id="colours-title">Soft rose, heirloom gold</h2>
+      <p class="section-intro">Warm and festive without making important details hard to read. Switch themes above to preview both colour modes.</p>
+      <div class="swatches">
+        <article class="swatch swatch-rose"><span>Rose</span><code>--color-primary</code></article>
+        <article class="swatch swatch-gold"><span>Celebration gold</span><code>--color-gold</code></article>
+        <article class="swatch swatch-cream"><span>Warm cream</span><code>--color-surface</code></article>
+        <article class="swatch swatch-ink"><span>Readable ink</span><code>--color-text</code></article>
+      </div>
+    </section>
+
+    <section class="section" id="components" aria-labelledby="components-title">
+      <p class="eyebrow">02 · Ready for real moments</p>
+      <h2 id="components-title">Clear choices, kind guidance</h2>
+      <div class="component-grid">
+        <article class="card">
+          <span class="badge">A little inspiration</span>
+          <h3>Chowdiah Memorial Hall</h3>
+          <p>Explore hall details, facilities and availability in one place.</p>
+          <a class="text-link" href="#components">View hall details <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="card form-card">
+          <h3>Find a space for your day</h3>
+          <label for="sample-search">Search by hall or city</label>
+          <input id="sample-search" type="search" placeholder="Try Bengaluru or Mysuru">
+          <button class="button button-primary button-full" type="button">Explore halls</button>
+          <p class="helper-text">No account needed to make a booking request.</p>
+        </article>
+        <article class="card notice-card">
+          <span class="notice-icon" aria-hidden="true">✦</span>
+          <h3>Thoughtful by design</h3>
+          <p>Comfortable reading, generous tap targets and keyboard-friendly controls are part of the foundation.</p>
+        </article>
+      </div>
+      <div class="button-row button-showcase" aria-label="Button examples">
+        <button class="button button-primary" type="button">Primary action</button>
+        <button class="button button-outline" type="button">Secondary action</button>
+        <button class="button button-quiet" type="button">Quiet action</button>
+      </div>
+    </section>
+
+    <section class="section type-section" id="type" aria-labelledby="type-title">
+      <p class="eyebrow">03 · Easy to read</p>
+      <h2 id="type-title">Room for every word</h2>
+      <p class="section-intro">A graceful serif for celebration moments, paired with a clean sans-serif for forms, dates and practical details.</p>
+      <div class="type-sample">
+        <p class="display-sample">Your day, your people, your place.</p>
+        <p>Simple steps make it easier to find a hall and send a booking request. Important dates and availability are shown with clear text labels as well as colour.</p>
+        <small>Small print remains legible in both light and dark themes.</small>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Shagun</strong> <span>· A beautiful beginning to your celebration</span></p>
+    <p>Phase 1 design preview</p>
+  </footer>
+</body>
+</html>

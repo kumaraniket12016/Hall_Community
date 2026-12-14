@@ -1,0 +1,28 @@
+{
+  "name": "shagun-community-hall-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shagun community hall booking platform for Karnataka",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:init": "node src/db/init.js",
+    "test": "node --test",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.2.0": true,
+    "bcrypt@6.0.0": true
+  }
+}

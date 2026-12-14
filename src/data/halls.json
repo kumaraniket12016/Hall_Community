@@ -1,0 +1,78 @@
+[
+  {
+    "id": "pathumudi-soudha-hall",
+    "slug": "pathumudi-soudha-hall",
+    "name": "Pathumudi Soudha Hall",
+    "city": "Mangaluru",
+    "address": "Pathumudi Soudha Hall, opposite Hotel Janatha Deluxe, Ballalbagh, Kodailbail, Mangaluru, Karnataka, India",
+    "capacity": 300,
+    "facilities": [
+      "Main air-conditioned banquet hall; 200–350 seated guests and reported floating capacity of 300–400. Confirm capacity directly with the venue.",
+      "Separate dedicated dining area.",
+      "One to two guest or bridal rooms; air-conditioned/non-air-conditioned availability should be confirmed.",
+      "Power backup, basic lighting, and sound setup.",
+      "Pure vegetarian catering.",
+      "Stage, mandap, and decoration services are reported to be available through in-house decorators; confirm before arranging an outside decorator.",
+      "Traditional ceremony audio is supported. DJ policy is reported as prohibiting both in-house and outside DJs; confirm directly with the venue."
+    ],
+    "history": "",
+    "price_per_slot_paise": 1002100,
+    "image_paths": [
+      "/images/halls/pathumudi.jpg"
+    ],
+    "contact_phone": "9942892734",
+    "contact_email": null,
+    "image_credit": "Venue image.",
+    "image_license": "Usage rights have not been independently verified."
+  },
+  {
+    "id": "msgr-leslie-shenoy-community-hall-bendur",
+    "slug": "msgr-leslie-shenoy-community-hall-bendur",
+    "name": "MSGR Leslie Community Hall",
+    "city": "Mangaluru",
+    "address": "Mallikatte, Kadri (near St. Sebastian Church, Bendur), Mangaluru, Karnataka 575002",
+    "capacity": 225,
+    "facilities": [
+      "Fully air-conditioned banquet hall.",
+      "Reported capacity varies around 200–275 guests; listed capacity is 200 seated or 225 floating. Confirm directly with the venue.",
+      "Compact dining area reported to seat approximately 80–130 guests.",
+      "One room for bridal party or family preparation.",
+      "Outside catering only; vegetarian and non-vegetarian food are permitted.",
+      "Outside decorators are permitted.",
+      "No in-house DJ; outside DJ is permitted.",
+      "On-site parking, clean restrooms, and wheelchair-accessible entrance and parking."
+    ],
+    "history": "",
+    "price_per_slot_paise": 3000000,
+    "image_paths": [
+      "/images/halls/msgr.jpg"
+    ],
+    "contact_phone": "+919845096196",
+    "contact_email": null,
+    "image_credit": "Venue image.",
+    "image_license": "Usage rights have not been independently verified."
+  },
+  {
+    "id": "kmjm-community-hall",
+    "slug": "kmjm-community-hall",
+    "name": "KMJM Community Hall",
+    "city": "Mangaluru",
+    "address": "Panjimogaru, Kulur, Mangaluru, Karnataka 575013",
+    "capacity": null,
+    "facilities": [
+      "Indoor community and wedding hall.",
+      "Wheelchair-accessible restroom.",
+      "Washrooms.",
+      "Operating hours: 9:00 AM–9:00 PM."
+    ],
+    "history": "",
+    "price_per_slot_paise": 2005100,
+    "image_paths": [
+      "/images/halls/kmjm.jpg"
+    ],
+    "contact_phone": "9942892734",
+    "contact_email": null,
+    "image_credit": "Venue image.",
+    "image_license": "Usage rights have not been independently verified."
+  }
+]

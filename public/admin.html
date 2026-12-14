@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="description" content="Shagun administrator dashboard for bookings, halls and maintenance schedules.">
+  <meta property="og:title" content="Hall manager dashboard — Shagun">
+  <meta property="og:description" content="Review bookings and manage hall availability.">
+  <meta property="og:type" content="website">
+  <title>Hall manager dashboard — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body data-page="admin">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Opening your dashboard…</span></div>
+  <header class="site-header" data-site-header></header>
+  <main id="main" tabindex="-1" class="admin-main">
+    <section class="admin-welcome">
+      <div><p class="eyebrow">Private hall management</p><h1>Manager dashboard</h1><p id="admin-welcome-copy">Review bookings and keep hall information up to date.</p></div>
+      <div class="admin-session-tools"><span id="admin-signed-in-as" aria-live="polite"></span><button class="button button-outline" id="admin-logout" type="button">Sign out</button></div>
+    </section>
+    <div class="form-status admin-global-status" id="admin-global-status" role="status" aria-live="polite" hidden></div>
+    <nav class="admin-tabs" aria-label="Admin dashboard sections" role="tablist">
+      <button class="admin-tab is-active" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-admin-tab="overview">Overview</button>
+      <button class="admin-tab" id="tab-bookings" type="button" role="tab" aria-selected="false" aria-controls="panel-bookings" data-admin-tab="bookings">Bookings</button>
+      <button class="admin-tab" id="tab-cancellations" type="button" role="tab" aria-selected="false" aria-controls="panel-cancellations" data-admin-tab="cancellations">Cancellation requests</button>
+      <button class="admin-tab" id="tab-halls" type="button" role="tab" aria-selected="false" aria-controls="panel-halls" data-admin-tab="halls">Halls</button>
+      <button class="admin-tab" id="tab-maintenance" type="button" role="tab" aria-selected="false" aria-controls="panel-maintenance" data-admin-tab="maintenance">Maintenance</button>
+      <button class="admin-tab" id="tab-availability" type="button" role="tab" aria-selected="false" aria-controls="panel-availability" data-admin-tab="availability">Availability</button>
+      <button class="admin-tab" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="panel-settings" data-admin-tab="settings">Settings</button>
+    </nav>
+
+    <section class="admin-panel-section" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-admin-panel="overview">
+      <div class="admin-section-heading"><div><p class="eyebrow">A clear view of today</p><h2>Overview</h2></div><button class="button button-outline" id="refresh-overview" type="button">Refresh</button></div>
+      <div class="admin-stat-grid" id="admin-stats" aria-live="polite"></div>
+      <div class="admin-two-column">
+        <section class="card admin-content-card"><h3>Today’s events</h3><div id="today-events" class="admin-list"></div></section>
+        <section class="card admin-content-card"><h3>Requests awaiting review</h3><div id="pending-bookings" class="admin-list"></div></section>
+      </div>
+    </section>
+
+    <section class="admin-panel-section" id="panel-bookings" role="tabpanel" aria-labelledby="tab-bookings" data-admin-panel="bookings" hidden>
+      <div class="admin-section-heading"><div><p class="eyebrow">Find and update records</p><h2>Booking records</h2></div><a class="button button-outline" id="export-bookings" href="/api/admin/bookings/export.csv">Export filtered CSV</a></div>
+      <form class="card admin-filter-form" id="booking-filter-form">
+        <div class="field"><label for="filter-booking-search">Search</label><input id="filter-booking-search" name="q" type="search" placeholder="Booking ID, customer, phone or hall"></div>
+        <div class="field"><label for="filter-booking-status">Status</label><select id="filter-booking-status" name="status"><option value="all">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Cancelled</option><option>Completed</option></select></div>
+        <div class="field"><label for="filter-booking-hall">Hall</label><select id="filter-booking-hall" name="hallId"><option value="">All halls</option></select></div>
+        <div class="field"><label for="filter-booking-from">From date</label><input id="filter-booking-from" name="from" type="date"></div>
+        <div class="field"><label for="filter-booking-to">To date</label><input id="filter-booking-to" name="to" type="date"></div>
+        <button class="button button-primary" type="submit">Find bookings</button>
+      </form>
+      <div class="form-status" id="booking-record-status" role="status" aria-live="polite" hidden></div>
+      <div class="admin-list" id="booking-records" aria-live="polite"></div>
+      <nav class="admin-pagination" id="booking-pagination" aria-label="Booking record pages" hidden>
+        <button class="button button-outline" id="booking-page-previous" type="button">Previous</button>
+        <span id="booking-page-summary" aria-live="polite"></span>
+        <button class="button button-outline" id="booking-page-next" type="button">Next</button>
+      </nav>
+    </section>
+
+    <section class="admin-panel-section" id="panel-cancellations" role="tabpanel" aria-labelledby="tab-cancellations" data-admin-panel="cancellations" hidden>
+      <div class="admin-section-heading"><div><p class="eyebrow">A request is not an automatic cancellation</p><h2>Cancellation requests</h2></div><button class="button button-outline" id="refresh-cancellations" type="button">Refresh requests</button></div>
+      <p class="section-intro">Accepting a request changes the booking to Cancelled. Declining leaves its current status unchanged. Add a short note for the customer.</p>
+      <div id="cancellation-records" class="admin-list" aria-live="polite"></div>
+    </section>
+
+    <section class="admin-panel-section" id="panel-halls" role="tabpanel" aria-labelledby="tab-halls" data-admin-panel="halls" hidden>
+      <div class="admin-section-heading"><div><p class="eyebrow">Keep venue details current</p><h2>Hall listings</h2></div><button class="button button-primary" id="new-hall-button" type="button">Add a hall</button></div>
+      <div class="admin-two-column admin-halls-layout">
+        <form class="card admin-form-card" id="hall-form" novalidate>
+          <h3 id="hall-form-title">Add a hall</h3>
+          <input type="hidden" name="hallId">
+          <div class="field"><label for="hall-name">Hall name</label><input id="hall-name" name="name" required maxlength="150"></div>
+          <div class="field"><label for="hall-city">City</label><input id="hall-city" name="city" required maxlength="100"></div>
+          <div class="field"><label for="hall-slug">Hall page slug (optional)</label><input id="hall-slug" name="slug" maxlength="100"><span class="field-hint">Leave blank to create it from the hall name and city.</span></div>
+          <div class="field"><label for="hall-address">Address</label><input id="hall-address" name="address" maxlength="300"></div>
+          <div class="admin-inline-fields">
+            <div class="field"><label for="hall-capacity">Capacity</label><input id="hall-capacity" name="capacity" type="number" min="1" step="1"></div>
+            <div class="field"><label for="hall-price">Price per slot (₹)</label><input id="hall-price" name="pricePerSlotRupees" type="number" min="0" step="0.01"></div>
+          </div>
+          <div class="field"><label for="hall-facilities">Facilities</label><input id="hall-facilities" name="facilities" placeholder="Parking, kitchen, accessible entrance"><span class="field-hint">Separate each facility with a comma.</span></div>
+          <div class="field"><label for="hall-history">Short history / description</label><textarea id="hall-history" name="history" rows="4" maxlength="2000"></textarea></div>
+          <div class="admin-inline-fields">
+            <div class="field"><label for="hall-phone">Contact phone</label><input id="hall-phone" name="contactPhone" type="tel" maxlength="32"></div>
+            <div class="field"><label for="hall-email">Contact email</label><input id="hall-email" name="contactEmail" type="email" maxlength="254"></div>
+          </div>
+          <div class="field"><label for="hall-image-credit">Image credit</label><input id="hall-image-credit" name="imageCredit" maxlength="300"></div>
+          <div class="field"><label for="hall-image-license">Image licence</label><input id="hall-image-license" name="imageLicense" maxlength="300"></div>
+          <div class="field" id="hall-image-upload-field" hidden><label for="hall-image-file">Upload a hall image (JPEG, PNG or WebP; up to 5 MB)</label><input id="hall-image-file" type="file" accept="image/jpeg,image/png,image/webp"><button class="button button-outline" id="upload-hall-image" type="button">Upload image</button><div id="hall-image-list" class="admin-image-list"></div></div>
+          <div class="form-status" id="hall-form-status" role="status" aria-live="polite" hidden></div>
+          <div class="form-error-summary" id="hall-form-error" role="alert" tabindex="-1" hidden></div>
+          <div class="button-row"><button class="button button-primary" type="submit">Save hall</button><button class="button button-outline" id="cancel-hall-edit" type="button" hidden>Cancel edit</button></div>
+        </form>
+        <section class="admin-content-column"><h3>All halls</h3><div id="hall-records" class="admin-list" aria-live="polite"></div></section>
+      </div>
+    </section>
+
+    <section class="admin-panel-section" id="panel-maintenance" role="tabpanel" aria-labelledby="tab-maintenance" data-admin-panel="maintenance" hidden>
+      <div class="admin-section-heading"><div><p class="eyebrow">Protect dates for repairs and upkeep</p><h2>Maintenance schedule</h2></div><label class="admin-month-label" for="maintenance-month">Month to view<input id="maintenance-month" type="month"></label></div>
+      <div class="admin-two-column">
+        <form class="card admin-form-card" id="maintenance-form" novalidate>
+          <h3>Block dates</h3>
+          <div class="field"><label for="maintenance-hall">Hall</label><select id="maintenance-hall" name="hallId" required><option value="">Choose a hall</option></select></div>
+          <div class="admin-inline-fields"><div class="field"><label for="maintenance-start">Start date</label><input id="maintenance-start" name="startDate" type="date" required></div><div class="field"><label for="maintenance-end">End date</label><input id="maintenance-end" name="endDate" type="date" required></div></div>
+          <div class="field"><label for="maintenance-reason">Reason shown to visitors</label><textarea id="maintenance-reason" name="reason" rows="3" required maxlength="500" placeholder="For example, hall repairs"></textarea></div>
+          <div class="form-status" id="maintenance-form-status" role="status" aria-live="polite" hidden></div>
+          <div class="form-error-summary" id="maintenance-form-error" role="alert" tabindex="-1" hidden></div>
+          <button class="button button-primary" type="submit">Schedule maintenance</button>
+        </form>
+        <section class="card admin-content-card"><h3>Scheduled periods</h3><div id="maintenance-records" class="admin-list" aria-live="polite"></div></section>
+      </div>
+    </section>
+
+    <section class="admin-panel-section" id="panel-availability" role="tabpanel" aria-labelledby="tab-availability" data-admin-panel="availability" hidden>
+      <div class="admin-section-heading"><div><p class="eyebrow">A shared view across active halls</p><h2>Availability overview</h2></div><label class="admin-month-label" for="availability-month">Month<input id="availability-month" type="month"></label></div>
+      <ul class="availability-legend admin-availability-legend" aria-label="Availability key"><li><span class="legend-swatch status-available"></span>Available</li><li><span class="legend-swatch status-partial"></span>Partly booked</li><li><span class="legend-swatch status-booked"></span>Booked</li><li><span class="legend-swatch status-maintenance"></span>Maintenance</li></ul>
+      <p id="availability-description" class="field-hint">Each cell shows availability for one hall and date. The calendar can be scrolled horizontally on narrow screens.</p>
+      <div class="admin-calendar-scroll" role="region" tabindex="0" aria-label="Multi-hall availability calendar" aria-describedby="availability-description"><table class="admin-availability-table" id="availability-table"></table></div>
+    </section>
+
+    <section class="admin-panel-section" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-admin-panel="settings" hidden>
+      <div class="admin-section-heading"><div><p class="eyebrow">Public booking information</p><h2>Site settings</h2></div></div>
+      <div class="admin-two-column">
+        <form class="card admin-form-card admin-settings-card" id="payment-note-form" novalidate>
+          <h3>Advance payment instructions</h3>
+          <p>These instructions appear during booking and on the customer’s receipt. Shagun does not collect payments online.</p>
+          <div class="field"><label for="payment-note">Payment note</label><textarea id="payment-note" name="paymentNote" rows="4" minlength="5" maxlength="1000" required></textarea></div>
+          <div class="form-status" id="payment-note-status" role="status" aria-live="polite" hidden></div>
+          <div class="form-error-summary" id="payment-note-error" role="alert" tabindex="-1" hidden></div>
+          <button class="button button-primary" type="submit">Save payment note</button>
+        </form>
+        <form class="card admin-form-card admin-settings-card" id="admin-password-form" novalidate>
+          <h3>Change admin password</h3>
+          <p>Use at least 14 characters. Other active sessions for this account will be signed out.</p>
+          <div class="field"><label for="current-admin-password">Current password</label><input id="current-admin-password" name="currentPassword" type="password" autocomplete="current-password" maxlength="72" required></div>
+          <div class="field"><label for="new-admin-password">New password</label><input id="new-admin-password" name="newPassword" type="password" autocomplete="new-password" minlength="14" maxlength="72" required></div>
+          <div class="field"><label for="confirm-admin-password">Confirm new password</label><input id="confirm-admin-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="14" maxlength="72" required></div>
+          <div class="form-status" id="admin-password-status" role="status" aria-live="polite" hidden></div>
+          <div class="form-error-summary" id="admin-password-error" role="alert" tabindex="-1" hidden></div>
+          <button class="button button-primary" type="submit">Change password</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <div class="cookie-banner" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong>A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference. We do not use advertising cookies.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted">Accept</button></div></div>
+  <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+
+  <dialog class="confirmation-dialog" id="admin-confirm-dialog" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
+    <form method="dialog" class="dialog-close-row"><button class="dialog-close" aria-label="Close confirmation" value="cancel">×</button></form>
+    <div class="dialog-mark" aria-hidden="true">✿</div>
+    <h2 id="admin-confirm-title">Confirm this change</h2>
+    <p id="admin-confirm-message"></p>
+    <div class="dialog-error" id="admin-confirm-error" role="alert" tabindex="-1" hidden></div>
+    <div class="dialog-actions"><button class="button button-outline" id="cancel-admin-confirm" type="button">Go back</button><button class="button button-primary" id="accept-admin-confirm" type="button">Confirm</button></div>
+  </dialog>
+</body>
+</html>
