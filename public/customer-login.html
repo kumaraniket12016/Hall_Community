@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <title>Customer sign in — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/booking.css">
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/customer-login.js"></script>
+</head>
+<body data-page="customer-login">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Opening your account…</span></div>
+  <header class="site-header" data-site-header></header>
+  <main id="main" tabindex="-1">
+    <section class="page-heading">
+      <p class="eyebrow">Welcome back</p>
+      <h1>Sign in to your account</h1>
+      <p class="section-intro">View your hall booking requests and their latest manager approval status.</p>
+    </section>
+    <section class="customer-auth-layout customer-auth-layout-single">
+      <form class="card customer-auth-card" id="customer-login-form" novalidate>
+        <h2>Existing account</h2>
+        <div class="form-status" id="customer-login-status" role="status" aria-live="polite" hidden></div>
+        <div class="field">
+          <label for="login-phone">Indian mobile number</label>
+          <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required>
+          <span class="field-error" id="login-phone-error"></span>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <span class="field-error" id="login-password-error"></span>
+        </div>
+        <div class="form-error-summary" id="customer-login-error" role="alert" tabindex="-1" hidden></div>
+        <button class="button button-primary button-full submit-button" type="submit"><span class="button-label">Sign in</span><span class="button-spinner" aria-hidden="true"></span></button>
+        <p class="customer-auth-switch">New to Shagun? <a href="/customer-signup.html">Create an account</a></p>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <div class="cookie-banner" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong>A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted">Accept</button></div></div>
+  <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+</body>
+</html>

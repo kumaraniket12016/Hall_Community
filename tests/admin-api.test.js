@@ -382,4 +382,30 @@ test('admin routes require login and support booking, hall, maintenance and sett
     headers: { Cookie: cookies }
   });
   assert.equal(afterLogout.status, 401);
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const failedLogin = await fetch(`${baseUrl}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: csrfCookie },
+      body: JSON.stringify({
+        username: 'manager@example',
+        password: 'definitely-wrong-password',
+        csrfToken: token
+      })
+    });
+    assert.equal(failedLogin.status, attempt === 3 ? 429 : 401);
+  }
+  const blockedLogin = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: csrfCookie },
+    body: JSON.stringify({
+      username: 'manager@example',
+      password: 'test-only-new-password-2026',
+      csrfToken: token
+    })
+  });
+  assert.equal(blockedLogin.status, 429);
+  const blockedBody = await blockedLogin.json();
+  assert.equal(blockedBody.locked, true);
+  assert.ok(blockedBody.retryAfterSeconds >= 119);
 });

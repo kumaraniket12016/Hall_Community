@@ -25,7 +25,7 @@ class AdminRequestError extends Error {
   }
 }
 
-class SQLiteSessionStore extends session.Store {
+export class SQLiteSessionStore extends session.Store {
   constructor(openDatabase) {
     super();
     this.openDatabase = openDatabase;
@@ -392,7 +392,7 @@ export function createAdminRouter({
     response.status(500).json({ error: 'We could not complete this admin request. Please try again.' });
   });
 
-  router.post('/login', limitLoginAttempts, requireCsrf, (request, response) => {
+  router.post('/login', limitLoginAttempts.middleware, requireCsrf, (request, response) => {
     const body = request.validatedBody;
     const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
@@ -412,9 +412,24 @@ export function createAdminRouter({
       bcrypt.compare(password, admin?.password_hash || DUMMY_BCRYPT_HASH)
         .then((passwordMatches) => {
           if (!admin || !passwordMatches) {
-            response.status(401).json({ error: 'The username or password is not correct.' });
+            const lockout = limitLoginAttempts.recordFailure(request);
+            if (lockout) {
+              response.set('Retry-After', String(lockout.retryAfterSeconds));
+              response.status(429).json({
+                error: 'Too many incorrect password attempts. Please wait 2 minutes before trying again.',
+                retryAfterSeconds: lockout.retryAfterSeconds,
+                locked: true
+              });
+              return;
+            }
+            response.status(401).json({
+              error: 'The username or password is not correct.',
+              failedAttemptsRemaining: lockout?.failedAttemptsRemaining
+                ?? Math.max(0, 3 - limitLoginAttempts.getFailureCount(request))
+            });
             return;
           }
+          limitLoginAttempts.reset(request);
           request.session.regenerate((regenerateError) => {
             if (regenerateError) {
               console.error('Unable to rotate the admin session after login:', regenerateError);
@@ -1224,26 +1239,61 @@ export function createAdminRouter({
 
 function createLoginLimiter() {
   const requestsByIp = new Map();
-  const windowMs = 15 * 60 * 1000;
-  const maxRequests = 8;
-  return (request, response, next) => {
+  const lockoutMs = 2 * 60 * 1000;
+  const maxFailures = 3;
+
+  function getClientState(request) {
     const now = Date.now();
     const current = requestsByIp.get(request.ip);
-    const limit = !current || current.resetAt <= now
-      ? { count: 0, resetAt: now + windowMs }
-      : current;
-    if (limit.count >= maxRequests) {
-      response.set('Retry-After', String(Math.ceil((limit.resetAt - now) / 1000)));
-      response.status(429).json({ error: 'Too many sign-in attempts. Wait a little while before trying again.' });
+    if (!current || (current.lockedUntil && current.lockedUntil <= now)) {
+      requestsByIp.delete(request.ip);
+      return null;
+    }
+    return current;
+  }
+
+  function recordFailure(request) {
+    const now = Date.now();
+    const current = getClientState(request) || { failures: 0, lockedUntil: 0 };
+    current.failures += 1;
+    if (current.failures >= maxFailures) {
+      current.lockedUntil = now + lockoutMs;
+      current.failures = maxFailures;
+      requestsByIp.set(request.ip, current);
+      return { retryAfterSeconds: 120 };
+    }
+    requestsByIp.set(request.ip, current);
+    return null;
+  }
+
+  function getFailureCount(request) {
+    return getClientState(request)?.failures || 0;
+  }
+
+  function reset(request) {
+    requestsByIp.delete(request.ip);
+  }
+
+  const middleware = (request, response, next) => {
+    const now = Date.now();
+    const current = getClientState(request);
+    if (current?.lockedUntil && current.lockedUntil > now) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((current.lockedUntil - now) / 1000));
+      response.set('Retry-After', String(retryAfterSeconds));
+      response.status(429).json({
+        error: 'Too many incorrect password attempts. Please wait before trying again.',
+        retryAfterSeconds,
+        locked: true
+      });
       return;
     }
-    limit.count += 1;
-    requestsByIp.set(request.ip, limit);
     if (requestsByIp.size > 1000) {
       for (const [ip, entry] of requestsByIp) {
-        if (entry.resetAt <= now) requestsByIp.delete(ip);
+        if (entry.lockedUntil && entry.lockedUntil <= now) requestsByIp.delete(ip);
       }
     }
     next();
   };
+
+  return { middleware, recordFailure, getFailureCount, reset };
 }

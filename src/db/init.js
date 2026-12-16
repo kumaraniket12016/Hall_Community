@@ -38,6 +38,11 @@ try {
   if (!cancellationColumns.some((column) => column.name === 'review_note')) {
     database.exec('ALTER TABLE booking_cancellation_requests ADD COLUMN review_note TEXT');
   }
+  const bookingColumns = database.pragma('table_info(bookings)');
+  if (!bookingColumns.some((column) => column.name === 'customer_user_id')) {
+    database.exec('ALTER TABLE bookings ADD COLUMN customer_user_id INTEGER REFERENCES customer_users(id) ON DELETE SET NULL');
+  }
+  database.exec('CREATE INDEX IF NOT EXISTS idx_bookings_customer_user ON bookings (customer_user_id, created_at)');
   database.prepare(`
     INSERT OR IGNORE INTO site_settings (setting_key, setting_value)
     VALUES ('payment_note', ?)

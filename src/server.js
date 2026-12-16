@@ -3,7 +3,9 @@ import crypto from 'node:crypto';
 import Database from 'better-sqlite3';
 import express from 'express';
 import helmet from 'helmet';
-import { createAdminRouter } from './admin.js';
+import session from 'express-session';
+import bcrypt from 'bcrypt';
+import { createAdminRouter, SQLiteSessionStore } from './admin.js';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +26,7 @@ if (!csrfSecret || csrfSecret.length < 32 || csrfSecret.startsWith('replace-with
 const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
 const eventTypes = new Set(['Wedding', 'Birthday', 'Meeting', 'Cultural event', 'Other']);
+const DUMMY_CUSTOMER_PASSWORD_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 
 class ApiRequestError extends Error {
   constructor(status, message, fields = null) {
@@ -135,6 +138,30 @@ function openDatabase() {
   return database;
 }
 
+const customerSessionSecret = process.env.SESSION_SECRET;
+if (!customerSessionSecret || customerSessionSecret.length < 32 || customerSessionSecret.startsWith('replace-with-')) {
+  throw new Error('Set SESSION_SECRET to a private random value of at least 32 characters in .env.');
+}
+
+const customerSessionStore = new SQLiteSessionStore(openDatabase);
+const customerSessionMiddleware = session({
+  name: 'shagun-customer.sid',
+  secret: customerSessionSecret,
+  store: customerSessionStore,
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  proxy: isProduction,
+  cookie: {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'strict',
+    path: '/',
+    maxAge: 8 * 60 * 60 * 1000
+  }
+});
+app.use(customerSessionMiddleware);
+
 function databaseUnavailable(response, error, action) {
   if (error.code === 'SQLITE_CANTOPEN' || (error.code === 'SQLITE_ERROR' && error.message.includes('no such table'))) {
     response.status(503).json({
@@ -192,6 +219,11 @@ const limitAvailabilityRequests = createRateLimiter({
   maxRequests: 90,
   message: 'Too many availability checks were made. Please wait a moment and try again.'
 });
+const limitCustomerRequests = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 12,
+  message: 'Too many account attempts were made. Please wait a little while and try again.'
+});
 
 app.get('/api/halls', (_request, response) => {
   let database;
@@ -227,6 +259,197 @@ app.get('/api/csrf-token', (_request, response) => {
   });
   response.set('Cache-Control', 'no-store');
   response.json({ token });
+});
+
+function requireCustomer(request, response, next) {
+  if (!request.session?.customerId) {
+    response.status(401).json({ error: 'Please sign in to view your bookings.' });
+    return;
+  }
+  next();
+}
+
+app.get('/api/customer/session', (request, response) => {
+  response.set('Cache-Control', 'no-store');
+  response.json({
+    authenticated: Boolean(request.session?.customerId),
+    name: request.session?.customerName || null,
+    phone: request.session?.customerPhone || null
+  });
+});
+
+app.post('/api/customer/signup', limitCustomerRequests, requireCsrf, async (request, response) => {
+  const body = request.validatedBody;
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.replace(/\s+/g, '') : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  const confirmPassword = typeof body.confirmPassword === 'string' ? body.confirmPassword : '';
+  const errors = {};
+
+  if (name.length < 2 || name.length > 100) errors.name = 'Enter your name (2 to 100 characters).';
+  if (!/^[6-9]\d{9}$/.test(phone)) errors.phone = 'Enter a valid 10-digit Indian mobile number.';
+  if (!isValidEmail(email) || email.length > 254) errors.email = 'Enter a valid email address, or leave this optional field blank.';
+  if (password.trim().length < 10 || Buffer.byteLength(password, 'utf8') > 72) {
+    errors.password = 'Use a password between 10 and 72 characters.';
+  }
+  if (confirmPassword !== password) errors.confirmPassword = 'The passwords do not match.';
+  if (Object.keys(errors).length) {
+    response.status(400).json({ error: 'Please correct the highlighted account details.', fields: errors });
+    return;
+  }
+
+  let database;
+  try {
+    database = openDatabase();
+    const existing = database.prepare('SELECT id FROM customer_users WHERE phone = ?').get(phone);
+    if (existing) {
+      response.status(409).json({ error: 'An account already exists for this mobile number. Please sign in.', fields: { phone: 'Use this mobile number to sign in.' } });
+      return;
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const result = database.prepare(`
+      INSERT INTO customer_users (name, phone, email, password_hash)
+      VALUES (?, ?, ?, ?)
+    `).run(name, phone, email || null, passwordHash);
+    const customerId = Number(result.lastInsertRowid);
+
+    database.prepare(`
+      UPDATE bookings SET customer_user_id = ?, customer_email = COALESCE(customer_email, ?)
+      WHERE customer_phone = ? AND customer_user_id IS NULL
+    `).run(customerId, email || null, phone);
+
+    request.session.regenerate((regenerateError) => {
+      if (regenerateError) {
+        console.error('Unable to rotate customer session after signup:', regenerateError);
+        response.status(500).json({ error: 'We could not start your account session. Please try again.' });
+        return;
+      }
+      request.session.customerId = customerId;
+      request.session.customerName = name;
+      request.session.customerPhone = phone;
+      request.session.save((saveError) => {
+        if (saveError) {
+          console.error('Unable to save customer session after signup:', saveError);
+          response.status(500).json({ error: 'We could not save your account session. Please try again.' });
+          return;
+        }
+        response.status(201).json({ success: true, name, phone });
+      });
+    });
+  } catch (error) {
+    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      response.status(409).json({ error: 'An account already exists for this mobile number. Please sign in.' });
+      return;
+    }
+    databaseUnavailable(response, error, 'create the customer account');
+  } finally {
+    if (database && database.open) database.close();
+  }
+});
+
+app.post('/api/customer/login', limitCustomerRequests, requireCsrf, async (request, response) => {
+  const body = request.validatedBody;
+  const phone = typeof body.phone === 'string' ? body.phone.replace(/\s+/g, '') : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+
+  if (!/^[6-9]\d{9}$/.test(phone) || password.length < 1 || Buffer.byteLength(password, 'utf8') > 72) {
+    response.status(401).json({ error: 'The mobile number or password is not correct.' });
+    return;
+  }
+
+  let database;
+  try {
+    database = openDatabase();
+    const customer = database.prepare(`
+      SELECT id, name, phone, password_hash FROM customer_users WHERE phone = ?
+    `).get(phone);
+    const passwordMatches = await bcrypt.compare(password, customer?.password_hash || DUMMY_CUSTOMER_PASSWORD_HASH);
+    if (!customer || !passwordMatches) {
+      response.status(401).json({ error: 'The mobile number or password is not correct.' });
+      return;
+    }
+
+    database.prepare(`
+      UPDATE bookings SET customer_user_id = ?
+      WHERE customer_phone = ? AND customer_user_id IS NULL
+    `).run(customer.id, phone);
+
+    request.session.regenerate((regenerateError) => {
+      if (regenerateError) {
+        console.error('Unable to rotate customer session after login:', regenerateError);
+        response.status(500).json({ error: 'We could not start your account session. Please try again.' });
+        return;
+      }
+      request.session.customerId = customer.id;
+      request.session.customerName = customer.name;
+      request.session.customerPhone = customer.phone;
+      request.session.save((saveError) => {
+        if (saveError) {
+          console.error('Unable to save customer session after login:', saveError);
+          response.status(500).json({ error: 'We could not save your account session. Please try again.' });
+          return;
+        }
+        response.json({ success: true, name: customer.name, phone: customer.phone });
+      });
+    });
+  } catch (error) {
+    databaseUnavailable(response, error, 'verify the customer sign-in');
+  } finally {
+    if (database && database.open) database.close();
+  }
+});
+
+app.post('/api/customer/logout', requireCustomer, requireCsrf, (request, response) => {
+  request.session.destroy((error) => {
+    if (error) {
+      console.error('Unable to end customer session:', error);
+      response.status(500).json({ error: 'We could not sign you out. Please try again.' });
+      return;
+    }
+    response.clearCookie('shagun-customer.sid', {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'strict',
+      path: '/'
+    });
+    response.json({ success: true });
+  });
+});
+
+app.get('/api/customer/bookings', requireCustomer, (request, response) => {
+  let database;
+  try {
+    database = openDatabase();
+    const rows = database.prepare(`
+      SELECT bookings.id, bookings.booking_id, bookings.booking_date, bookings.slot,
+             bookings.event_type, bookings.expected_guests, bookings.customer_name,
+             bookings.status, bookings.status_note, bookings.total_price_paise,
+             bookings.payment_note, bookings.created_at,
+             halls.name AS hall_name, halls.city AS hall_city
+      FROM bookings
+      JOIN halls ON halls.id = bookings.hall_id
+      WHERE bookings.customer_user_id = ?
+         OR (bookings.customer_phone = ? AND bookings.customer_user_id IS NULL)
+      ORDER BY bookings.created_at DESC, bookings.id DESC
+    `).all(request.session.customerId, request.session.customerPhone);
+
+    const bookings = rows.map((booking) => {
+      const cancellation = database.prepare(`
+        SELECT status, created_at, review_note
+        FROM booking_cancellation_requests
+        WHERE booking_id = ?
+      `).get(booking.id);
+      return mapBookingForLookup(database, booking, cancellation);
+    });
+    response.set('Cache-Control', 'no-store');
+    response.json({ bookings });
+  } catch (error) {
+    databaseUnavailable(response, error, 'load your bookings');
+  } finally {
+    if (database && database.open) database.close();
+  }
 });
 
 app.get('/api/booking-settings', limitAvailabilityRequests, (_request, response) => {
@@ -392,6 +615,7 @@ app.get('/api/availability', limitAvailabilityRequests, (request, response) => {
 
 app.post('/api/bookings', limitBookingRequests, requireCsrf, (request, response) => {
   const { values, errors } = getBookingInput(request.validatedBody);
+  values.customerUserId = request.session?.customerId || null;
 
   if (Object.keys(errors).length > 0) {
     const error = errors.bookingDate?.startsWith('Past dates')
@@ -464,10 +688,10 @@ app.post('/api/bookings', limitBookingRequests, requireCsrf, (request, response)
       const inserted = database.prepare(`
         INSERT INTO bookings (
           booking_id, hall_id, booking_date, slot, event_type, expected_guests,
-          customer_name, customer_phone, customer_email, special_requests,
+          customer_name, customer_phone, customer_email, customer_user_id, special_requests,
           total_price_paise, payment_note, utm_source, utm_medium, utm_campaign
         ) VALUES (
-          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         )
       `).run(
         bookingId,
@@ -479,6 +703,7 @@ app.post('/api/bookings', limitBookingRequests, requireCsrf, (request, response)
         input.customerName,
         input.customerPhone,
         input.customerEmail || null,
+        input.customerUserId || null,
         input.specialRequests || null,
         totalPrice,
         configuredPaymentNote,
@@ -755,6 +980,14 @@ app.get(['/admin', '/admin.html'], admin.sessionMiddleware, (request, response) 
   }
   response.set('Cache-Control', 'no-store');
   response.sendFile(resolve(publicDirectory, 'admin.html'));
+});
+app.get(['/account', '/account.html'], (request, response) => {
+  if (!request.session?.customerId) {
+    response.redirect(303, '/customer-login.html');
+    return;
+  }
+  response.set('Cache-Control', 'no-store');
+  response.sendFile(resolve(publicDirectory, 'account.html'));
 });
 
 app.use('/uploads/halls', express.static(uploadsDirectory, {

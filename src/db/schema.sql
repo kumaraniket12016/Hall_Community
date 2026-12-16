@@ -31,6 +31,16 @@ CREATE TABLE IF NOT EXISTS admin_users (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS customer_users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL UNIQUE,
+    email TEXT,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS site_settings (
     setting_key TEXT PRIMARY KEY,
     setting_value TEXT NOT NULL,
@@ -48,6 +58,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     customer_name TEXT NOT NULL,
     customer_phone TEXT NOT NULL,
     customer_email TEXT,
+    customer_user_id INTEGER REFERENCES customer_users(id) ON DELETE SET NULL,
     special_requests TEXT,
     status TEXT NOT NULL DEFAULT 'Pending'
         CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Cancelled', 'Completed')),

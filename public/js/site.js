@@ -61,8 +61,9 @@ function renderHeader() {
     <nav class="site-nav" id="site-navigation" aria-label="Main navigation">
       <a href="/" data-i18n="home">${escapeHtml(getTranslation('home'))}</a>
       <a href="/halls.html" data-i18n="halls">${escapeHtml(getTranslation('halls'))}</a>
-      <a href="/faq.html" data-i18n="faq">${escapeHtml(getTranslation('faq'))}</a>
+      <a href="/faq.html">FAQ</a>
       <a href="/contact.html" data-i18n="contact">${escapeHtml(getTranslation('contact'))}</a>
+      <span data-customer-nav></span>
       <a class="nav-cta" href="/booking.html" data-i18n="bookNow">${escapeHtml(getTranslation('bookNow'))}</a>
     </nav>
     <div class="header-tools">
@@ -75,6 +76,47 @@ function renderHeader() {
     const key = element.dataset.i18n;
     if (state.translations[key]) element.textContent = state.translations[key];
   });
+
+  fetch('/api/customer/session', { headers: { Accept: 'application/json' } })
+    .then((response) => response.ok ? response.json() : null)
+    .then((sessionData) => {
+      const placeholder = header.querySelector('[data-customer-nav]');
+      if (!placeholder) return;
+      if (sessionData?.authenticated) {
+        placeholder.innerHTML = `
+          <a class="customer-person-link" href="/account.html" aria-label="My bookings" title="My bookings">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.7-4.2 3.2-6.3 7.5-6.3s6.8 2.1 7.5 6.3"></path></svg>
+          </a>
+          <button class="customer-logout-button" type="button">Log out</button>
+        `;
+        placeholder.querySelector('.customer-logout-button').addEventListener('click', async () => {
+          const button = placeholder.querySelector('.customer-logout-button');
+          button.disabled = true;
+          try {
+            const csrfToken = await getCsrfToken();
+            const response = await fetch('/api/customer/logout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ csrfToken })
+            });
+            if (!response.ok) throw new Error('We could not sign you out.');
+            window.location.assign('/');
+          } catch (error) {
+            console.error('Customer logout failed:', error);
+            button.disabled = false;
+            alert(error.message);
+          }
+        });
+      } else {
+        placeholder.innerHTML = `
+          <a href="/customer-login.html">Sign in</a>
+          <a class="customer-person-link" href="/customer-signup.html" aria-label="Create an account" title="Create an account">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.7-4.2 3.2-6.3 7.5-6.3s6.8 2.1 7.5 6.3"></path></svg>
+          </a>
+        `;
+      }
+    })
+    .catch((error) => console.error('Could not check customer sign-in:', error));
 }
 
 function renderFooter() {

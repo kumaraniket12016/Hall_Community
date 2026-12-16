@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <title>My bookings — Shagun</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/booking.css">
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/account.js"></script>
+</head>
+<body data-page="account">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="page-loader" id="page-loader" role="status"><span class="loader-flower" aria-hidden="true">✿</span><span>Opening your bookings…</span></div>
+  <header class="site-header" data-site-header></header>
+  <main id="main" tabindex="-1">
+    <section class="page-heading account-heading">
+      <div>
+        <p class="eyebrow">Your hall requests</p>
+        <h1>My bookings</h1>
+        <p class="section-intro">Check the latest approval status for your community hall requests.</p>
+      </div>
+      <button class="button button-outline" id="customer-logout" type="button">Sign out</button>
+    </section>
+    <section class="customer-bookings" id="customer-bookings" aria-live="polite">
+      <p class="loading-message"><span class="inline-spinner" aria-hidden="true"></span> Loading your bookings…</p>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <div class="cookie-banner" data-cookie-banner hidden role="region" aria-label="Cookie preferences"><div><strong>A small cookie, your choice.</strong><p>Shagun uses essential storage for your theme, language and cookie preference.</p></div><div class="button-row"><button class="button button-outline" type="button" data-cookie-choice="declined">Decline</button><button class="button button-primary" type="button" data-cookie-choice="accepted">Accept</button></div></div>
+  <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+</body>
+</html>
